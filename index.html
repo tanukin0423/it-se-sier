@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面接対策アプリ：SE・プログラマー職編（学生向け）</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        textarea {
+            resize: vertical;
+        }
+        /* Custom styles for IT SIer theme */
+        /* Overall theme for IT SIer */
+        .tab-active-first {
+            background-color: #2563eb; /* blue-600 */
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.4);
+        }
+        .tab-active-second {
+            background-color: #0d9488; /* teal-600 */
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(13, 148, 136, 0.4);
+        }
+        .tab-active-final {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.4);
+        }
+
+        /* Section theme colors for IT SIer */
+        .section-first-theme { border-color: #bfdbfe; color: #1d4ed8; } /* blue-200, blue-700 */
+        .section-second-theme { border-color: #ccfbf1; color: #0f766e; } /* teal-100, teal-700 */
+        .section-final-theme { border-color: #e0e7ff; color: #4338ca; } /* indigo-100, indigo-700 */
+
+        /* Background and text colors for IT SIer */
+        .bg-first-light { background-color: #eff6ff; } /* blue-50 */
+        .bg-second-light { background-color: #f0fdfa; } /* teal-50 */
+        .bg-final-light { background-color: #eef2ff; } /* indigo-50 */
+
+        .text-first-dark { color: #1e40af; } /* blue-800 */
+        .text-second-dark { color: #0d9488; } /* teal-600 */
+        .text-final-dark { color: #3730a3; } /* indigo-800 */
+
+        /* Ring colors for IT SIer */
+        .ring-first { --tw-ring-color: #60a5fa; } /* blue-400 */
+        .ring-second { --tw-ring-color: #2dd4bf; } /* teal-400 */
+        .ring-final { --tw-ring-color: #818cf8; } /* indigo-400 */
+
+        /* Primary/Secondary button colors for IT SIer */
+        .btn-first-primary { background-color: #2563eb; color: white; } /* blue-600 */
+        .btn-first-secondary { background-color: #06b6d4; color: white; } /* cyan-600 */
+        .btn-second-primary { background-color: #0d9488; color: white; } /* teal-600 */
+        .btn-second-secondary { background-color: #059669; color: white; } /* emerald-600 */
+        .btn-final-primary { background-color: #4f46e5; color: white; } /* indigo-600 */
+        .btn-final-secondary { background-color: #9333ea; color: white; } /* purple-600 */
+
+
+        /* Question button styles */
+        .question-button {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .question-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .question-button .lucide {
+            transition: transform 0.3s ease-in-out;
+        }
+        .question-button.open .lucide {
+            transform: rotate(180deg);
+        }
+        .question-content {
+            padding: 1rem 1.5rem;
+            margin-top: 0.5rem;
+            border-radius: 0.75rem;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        textarea {
+            resize: vertical;
+        }
+
+        /* Speech recognition active animation */
+        .speech-active {
+            animation: pulse-green 1.5s infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-100 to-blue-200 text-gray-800 p-4 sm:p-6 md:p-8">
+
+    <!-- Firebase User ID Display -->
+    <div id="userIdDisplay" class="absolute top-4 right-4 text-xs text-gray-600 bg-white p-2 rounded-lg shadow-sm hidden">
+        ユーザーID: <span id="currentUserId" class="font-mono text-blue-700"></span>
+    </div>
+
+    <header class="text-center mb-8">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-indigo-700 mb-2 drop-shadow-md">
+            面接対策アプリ：SE・プログラマー職編
+        </h1>
+        <p class="text-lg text-gray-600">ITシステムインテグレーター（SIer）の面接に特化！自信を持って本番に臨もう！</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex justify-center mb-8">
+        <button id="firstInterviewTab" class="flex items-center px-6 py-3 rounded-l-full text-lg font-semibold transition-all duration-300 ease-in-out shadow-md bg-white text-blue-700 hover:bg-blue-50">
+            <i data-lucide="award" class="w-6 h-6 mr-2"></i>
+            一次面接編
+        </button>
+        <button id="secondInterviewTab" class="flex items-center px-6 py-3 text-lg font-semibold transition-all duration-300 ease-in-out shadow-md bg-white text-green-700 hover:bg-green-50">
+            <i data-lucide="medal" class="w-6 h-6 mr-2"></i>
+            二次面接編
+        </button>
+        <button id="finalInterviewTab" class="flex items-center px-6 py-3 rounded-r-full text-lg font-semibold transition-all duration-300 ease-in-out shadow-md bg-white text-violet-700 hover:bg-violet-50">
+            <i data-lucide="trophy" class="w-6 h-6 mr-2"></i>
+            最終面接編
+        </button>
+    </nav>
+
+    <main class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl p-6 sm:p-8 md:p-10">
+        <!-- First Interview Section -->
+        <section id="firstInterviewSection" class="block">
+            <h2 class="text-3xl font-bold section-first-theme mb-6 border-b-2 border-first-light pb-2">
+                一次面接編
+            </h2>
+            <p class="text-gray-700 mb-6">
+                IT SIerとしての基礎的な適性、論理的思考力、学習意欲、企業への関心度を伝えましょう。
+            </p>
+            <div id="firstInterviewQuestionsContainer"></div>
+        </section>
+
+        <!-- Second Interview Section -->
+        <section id="secondInterviewSection" class="hidden">
+            <h2 class="text-3xl font-bold section-second-theme mb-6 border-b-2 border-second-light pb-2">
+                二次面接編
+            </h2>
+            <p class="text-gray-700 mb-6">
+                課題解決能力、チームワーク、技術への探求心、ストレス耐性などをアピールしましょう。
+            </p>
+            <div id="secondInterviewQuestionsContainer"></div>
+        </section>
+
+        <!-- Final Interview Section -->
+        <section id="finalInterviewSection" class="hidden">
+            <h2 class="text-3xl font-bold section-final-theme mb-6 border-b-2 border-final-light pb-2">
+                最終面接編
+            </h2>
+            <p class="text-gray-700 mb-6">
+                入社への熱意とITエンジニアとしての将来の展望を明確に伝え、企業とのマッチングをアピールしましょう。
+            </p>
+            <div id="finalInterviewQuestionsContainer"></div>
+        </section>
+    </main>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl flex flex-col items-center">
+            <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4" style="border-top-color: #2563eb;"></div>
+            <p class="text-gray-700 font-semibold">AIが添削中...</p>
+        </div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div id="customAlertModal" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl flex flex-col items-center max-w-sm w-full">
+            <p id="customAlertMessage" class="text-gray-700 text-center mb-4"></p>
+            <button id="customAlertCloseBtn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">OK</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // DOM Elements
+        const firstInterviewTab = document.getElementById('firstInterviewTab');
+        const secondInterviewTab = document.getElementById('secondInterviewTab');
+        const finalInterviewTab = document.getElementById('finalInterviewTab');
+
+        const firstInterviewSection = document.getElementById('firstInterviewSection');
+        const secondInterviewSection = document.getElementById('secondInterviewSection');
+        const finalInterviewSection = document.getElementById('finalInterviewSection');
+
+        const firstInterviewQuestionsContainer = document.getElementById('firstInterviewQuestionsContainer');
+        const secondInterviewQuestionsContainer = document.getElementById('secondInterviewQuestionsContainer');
+        const finalInterviewQuestionsContainer = document.getElementById('finalInterviewQuestionsContainer');
+
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const currentUserIdElem = document.getElementById('currentUserId');
+        const loadingModal = document.getElementById('loadingModal');
+
+        const customAlertModal = document.getElementById('customAlertModal');
+        const customAlertMessage = document.getElementById('customAlertMessage');
+        const customAlertCloseBtn = document.getElementById('customAlertCloseBtn');
+
+        // State variables
+        let currentPage = 'firstInterview'; // 'firstInterview', 'secondInterview', 'finalInterview'
+        let db = null;
+        let auth = null;
+        let userId = null;
+        let isAuthReady = false;
+
+        // Speech Recognition API
+        var recognition = null;
+        var currentRecognitionTarget = null;
+        var finalTranscriptAccumulator = '';
+
+        // Interview questions data for IT SIer Roles (学生向け)
+        const interviewQuestions = [
+            // --- 一次面接編 (First Interview Questions) ---
+            {
+                id: 's1_1',
+                phase: 'firstInterview',
+                question: '自己紹介文',
+                hint: 'あなたの専攻分野やこれまでの経験の概要、身につけたスキルや強み、特にIT SIerとして活かせる論理的思考力、課題解決能力、コミュニケーション能力などをアピールしましょう。具体的なエピソードを通じて、顧客のIT課題解決への貢献意欲を示してください。',
+                sample: `【回答例】
+私の名前は[あなたの名前]です。大学では[専攻分野、例：情報科学、データサイエンス]を学び、[具体的な学習内容やプロジェクト、例：プログラミング演習、研究室でのシステム開発]に力を入れてきました。この経験を通じて、[身につけたスキルや強み、例：複雑な問題を分解し解決策を導き出す論理的思考力、チームで協力してシステムを構築する力]を培うことができました。特に[具体的なエピソードやプロジェクト]では、[どのような状況で、どのように行動し、どのような結果を得たか]という経験を通じて、[最もアピールしたい強みや学び]を深めることができました。この強みは、貴社のようなIT SIerとして、顧客のIT課題解決に貢献できると確信しております。本日は、どうぞよろしくお願いいたします。`
+            },
+            {
+                id: 's1_2',
+                phase: 'firstInterview',
+                question: '学生時代に最も頑張ったことは何ですか？（ITプロジェクト・課題解決経験を交えて）',
+                hint: 'プログラミング、システム開発、データ分析、研究プロジェクト、チームでの課題解決など、ITや論理的思考が活かされた経験があれば、具体的な状況から始め、直面した課題、それに対するあなたの行動、そして得られた結果と学びを明確に伝えましょう。IT SIerとして顧客の課題解決に繋がるエピソードを話しましょう。',
+                sample: `【回答例】
+学生時代に最も頑張ったことは、大学の[所属団体名、例：情報科学研究室]で取り組んだ[具体的なプロジェクト名、例：AIを活用した画像認識システムの開発]です。当初、[直面した課題、例：膨大なデータの前処理の複雑さ、既存のアルゴリズムでは精度が上がらないという技術的課題]に直面しました。
+
+そこで、私は[具体的な行動、例：関連論文を徹底的に読み込み、複数のデータ前処理手法を比較検討した。既存アルゴリズムの弱点を分析し、新たな組み合わせや改良を試みた。研究室の先輩や教授に積極的に相談し、アドバイスを仰いだ。]といった工夫をしました。これらの努力の結果、[具体的な成果、例：画像認識の精度を〇〇%向上させることができた、論文として学術発表を行い、高い評価を得た]という結果を得ることができました。
+
+この経験から、複雑な技術的課題に対しても、論理的に思考し、粘り強く解決策を探求することの重要性を学びました。この「課題解決への探求心と実行力」は、貴社のようなIT SIerとして、顧客の複雑なIT課題を解決し、最適なシステムを構築する上で必ず貢献できると確信しております。`
+            },
+            {
+                id: 's1_3',
+                phase: 'firstInterview',
+                question: 'あなたの強みは何ですか？それを裏付けるエピソードを教えてください。（IT SIerで活かせる強み）',
+                hint: 'IT SIerとして特に活かせる「論理的思考力」「問題解決能力」「粘り強さ」「学習意欲」「コミュニケーション能力（技術者間、非技術者間）」などの強みを述べた後、具体的なエピソードをSTARメソッドで説明し、その強みがどのように発揮されたかを示しましょう。',
+                sample: `【回答例】
+私の強みは「複雑な問題を構造的に捉え、論理的に解決策を導き出す問題解決能力」です。
+
+大学時代に[具体的な経験、例：プログラミングの授業での課題、研究プロジェクト]で、[具体的な状況、例：想定外のバグが発生し、原因が特定できない状況、大規模なデータ処理の効率化が求められた状況]に直面しました。表面的な現象だけでなく、その根本原因を突き止め、効率的な解決策を見つける必要性を感じていました。私は、[具体的な行動、例：問題を小さな要素に分解し、一つずつ検証した。仮説を立て、それを検証するためのテストコードを記述した。関連する技術情報を徹底的に調査し、複数の解決策を比較検討した。]といったアプローチを取りました。そして、[具体的な解決策、例：バグの原因を特定し、効率的な修正コードを実装した。データ処理のアルゴリズムを改善し、処理時間を〇〇%短縮した。]という結果を得ました。
+
+この経験から、単に目の前の問題を解決するだけでなく、その背景にある構造を理解し、再発防止や効率化まで見据えた解決策を導き出すことの重要性を学びました。この強みは、貴社のようなIT SIerで、顧客の多様なIT課題に対し、最適なソリューションを提供しシステムを構築する上で、必ず貢献できると確信しております。`
+            },
+            {
+                id: 's1_4',
+                phase: 'firstInterview',
+                question: 'お客様（ユーザー）とのコミュニケーションで心がけていることは何ですか？',
+                hint: 'ユーザーを想定し、相手の業務理解、要件定義におけるヒアリング力、専門用語を避け分かりやすく説明する力、フィードバックの受容などを具体的な行動を交えて説明しましょう。特に、技術的な内容を非技術者にも理解してもらう工夫をアピールしましょう。',
+                sample: `【回答例】
+お客様（ユーザー）とのコミュニケーションで最も心がけていることは、「相手の業務と課題への深い理解、そして技術的な内容を分かりやすく伝えること」です。
+
+大学の[所属団体名、例：ゼミ、サークル]で、[具体的なプロジェクト、例：学内システムの改善提案プロジェクト]に参加した際、[具体的な状況、例：システムの利用者である教職員の方々がITに詳しくないため、専門用語を避けて説明する必要があった。利用者の漠然とした不満から、真の業務課題を特定する必要があった。]に直面しました。利用者のニーズを正確に把握し、理解を得ながらプロジェクトを進めるためには、丁寧なコミュニケーションが必要だと感じました。そこで、私は[具体的な行動、例：事前に教職員の方々の業務フローをヒアリングし、ITシステムがどのように使われているかを理解した。ミーティングでは、専門用語を避け、図や具体例を交えながら、システム改善のメリットを分かりやすく説明することを心がけた。]といった工夫をしました。
+
+これにより、教職員の方々から「私たちの困りごとをよく理解してくれている」「説明が分かりやすい」というお言葉をいただくことが増え、プロジェクトを円滑に進めることができました。この経験から、顧客の立場に立って業務を理解し、技術的な内容を平易な言葉で伝えるコミュニケーションの重要性を学びました。このスキルは、貴社のようなIT SIerとして、顧客と技術部門の橋渡し役となり、円滑なプロジェクト推進に貢献できると確信しております。`
+            },
+            {
+                id: 's1_5',
+                phase: 'firstInterview',
+                question: '当社の製品やサービスについて、どのような印象をお持ちですか？（入社後に携わりたいソリューション・技術について）',
+                hint: '事前にSkyの主要事業や技術（自社開発ソフトウェア、クラウド、セキュリティ、AI、開発言語、開発手法など）について深く調べ、具体的な魅力を述べましょう。単なる感想だけでなく、なぜそのソリューション/技術に惹かれるのか、どのような点に価値を感じるのかを具体的に伝え、入社後にどのように携わりたいかを繋げましょう。',
+                sample: `【回答例】
+貴社の[具体的なソリューション名や事業領域、例：自社開発の業務システム、クラウドインテグレーションサービス]について、[具体的な印象、例：顧客の業務効率を飛躍的に向上させる革新性、幅広い業界への導入実績と信頼性]に非常に感銘を受けております。
+
+特に、[そのソリューションが持つ具体的な特徴や強み、例：AIを活用したデータ分析機能、堅牢なセキュリティ対策、導入後の手厚い運用保守サポート]が、現代の企業が直面する[社会やビジネスのニーズ、例：DX推進、データ活用、情報セキュリティ強化]に合致していると感じました。私自身も[そのソリューションに関連する個人的な経験や興味、例：大学のゼミでデータ分析のプロジェクトに取り組んだ、クラウドサービスの学習経験がある]があり、その[ソリューション]が企業に提供する[具体的な価値、例：生産性向上、新たなビジネスモデル創出、競争力強化]を肌で感じております。
+
+入社後には、この[ソリューション]の開発や導入に携わり、お客様一人ひとりの[ニーズや課題]に合わせて最適なシステムを提供し、[具体的な貢献、例：顧客のビジネス成長をITで支援する、社会のDX推進に貢献する]ことに尽力したいと考えております。`
+            },
+            {
+                id: 's1_6',
+                phase: 'firstInterview',
+                question: 'アルバイトの経験について教えてください。（課題解決・チームワーク経験を具体的に）',
+                hint: 'IT関連のアルバイト経験があれば、その役割、直面した課題、それに対する行動、そして得られた成果や学びを具体的に伝えましょう。IT関連でなくても、課題解決、効率化、論理的な思考、チームワーク、顧客対応などの経験をIT SIerの仕事に繋げて話すと良いでしょう。',
+                sample: `【回答例】
+大学1年生から約2年間、[具体的なアルバイト先、例：飲食店、塾講師]でアルバイトをしていました。ピーク時の混雑対応や、生徒一人ひとりの学習進度や理解度に合わせた指導、チームでの目標達成などに直面することがありました。特に、[具体的な課題、例：限られた時間の中で効率的に業務を回すこと、生徒の「なぜ？」を深く理解し、最適な教え方を工夫すること]に難しさを感じていました。
+
+この課題に対しては、[具体的な行動、例：業務フローを改善するための提案を店長に行い、シフト管理ツールを活用して人員配置を最適化した。生徒の質問に対しては、すぐに答えを教えるのではなく、まず何が分からないのかをヒアリングし、図や具体例を交えながら段階的に説明することを心がけた。]といった工夫をしました。これらの努力の結果、[具体的な成果、例：店舗の回転率が向上し、顧客満足度が上がった。担当生徒の成績が向上し、学習意欲が高まった。]
+
+これらの経験を通じて、状況判断力、問題解決能力、論理的思考力、コミュニケーション能力、責任感、チームワークを培うことができました。特に、複雑な状況を整理し、最適な解決策を導き出す力は、貴社のようなIT SIerとして、顧客の多様な課題を解決し、システムを構築する上で貢献できると確信しております。`
+            },
+            {
+                id: 's1_7',
+                phase: 'firstInterview',
+                question: '最近気になるニュース（IT・ソフトウェア開発業界に関連するニュース）',
+                hint: 'なぜそのニュースが気になるのか、それに対してどう思うのか、自分の意見や考えを具体的に述べましょう。IT・ソフトウェア開発業界に関連するニュースを選ぶと、より良い印象を与えられます。例えば、企業のDX推進、AIの進化と社会実装、クラウドサービスの普及、サイバーセキュリティの重要性、IoTの活用、DevOps、アジャイル開発、オープンソースなど。',
+                sample: `【回答例】
+私が最近気になるニュースは、AI（人工知能）の進化とその社会実装に関する動向です。特に、[具体的な企業名や技術の取り組み、例：〇〇社の生成AIを活用した新サービス、AIによる業務自動化のニュース]に関する報道に注目しています。
+
+この動きが、企業の生産性向上や新たなビジネスモデル創出にどのように貢献するのか、非常に興味があります。AIが様々な業界で活用され、私たちの生活や働き方を大きく変えようとしている中で、IT SIerが果たす役割はますます重要になると感じています。一方で、AIの倫理的な問題や、人間の仕事との共存についても深く考える必要があります。
+
+貴社がこれらの技術革新にどのように対応し、顧客にどのような価値を提供していくのか、非常に興味があります。私自身も、大学のゼミでAIについて研究したり、プログラミングで簡単なAIモデルを構築した経験があるため、この分野で貴社のITエンジニアとして貢献したいと考えております。`
+            },
+            {
+                id: 's1_8',
+                phase: 'firstInterview',
+                question: 'ITエンジニア（SE・プログラマー）を志望する理由と、その中でも当社を志望する理由を教えてください。',
+                hint: 'なぜITエンジニアなのか（ものづくり、課題解決の魅力）、あなたのどのような経験や強みがITエンジニアで活かせるのかを具体的に述べましょう。その上で、数あるIT企業の中でなぜSkyを選んだのか、Skyの「顧客第一主義」「チームワーク」「人財育成」「ALL Sky」体制、幅広いソリューション、研修制度、技術力などに触れながら、具体的な理由を伝えましょう。',
+                sample: `【回答例】
+私がITエンジニアを志望する理由は、自らの技術でシステムを「ものづくり」し、それによってお客様の課題を解決し、社会に貢献できることに大きなやりがいを感じるからです。大学での[具体的な学習内容、例：プログラミング演習、情報セキュリティ研究]や、[具体的な経験、例：個人でのWebアプリケーション開発]を通じて、論理的に思考し、コードを記述することで、アイデアが形になる喜びを実感しました。
+
+その中でも貴社を志望する理由は、貴社が掲げる「顧客第一主義」という理念と、それを実現する「ALL Sky」というチーム体制に強く惹かれたからです。貴社は、[具体的な強み、例：システム開発からインフラ構築、運用保守まで幅広いITソリューションをワンストップで提供されている点、顧客の潜在的なニーズまで深く掘り下げて提案されている点]に魅力を感じております。特に、貴社の[具体的なサービスや事例、例：〇〇という自社開発システムが企業の業務効率を飛躍的に向上させた事例、貴社のウェブサイトで拝見した社員の方々のインタビューで感じたチームワークの良さや人財育成への注力]に触れ、私も貴社の一員として、顧客の真のビジネスパートナーとなり、最高のITソリューションを提供したいと強く思いました。私の[強み、例：論理的思考力、問題解決能力、プログラミングスキル、チームでの協調性]を活かし、貴社のITエンジニアとして顧客に寄り添い、信頼性の高いシステムを開発・提供することで、貴社の事業成長に貢献できると確信しております。`
+            },
+            {
+                id: 's1_9',
+                phase: 'firstInterview',
+                question: '入社後、当社でどのような貢献をしたいですか？',
+                hint: 'あなたのスキルや経験が、入社後にどのように貴社のITプロジェクトで活かせるかを具体的に述べましょう。単なる意欲だけでなく、具体的な貢献イメージ（例：システム開発、インフラ構築、新技術の習得と活用、コード品質向上、チームへの貢献など）を示すことが重要です。',
+                sample: `【回答例】
+入社後は、まず貴社の[具体的な事業領域、例：システム開発部門、クラウドインテグレーション部門]に携わり、お客様のIT課題解決に尽力したいと考えております。
+
+私の大学での[具体的な経験、例：プログラミング学習、データベース設計演習]で培った[スキル、例：プログラミングスキル、論理的思考力、問題解決能力]を活かし、お客様の潜在的なニーズを引き出し、貴社の幅広いITソリューションの中から最適なシステムを開発・構築することで、お客様のビジネス成長に貢献したいです。具体的には、[具体的な行動、例：積極的に新しい技術を学び、開発プロジェクトに貢献する。チームメンバーと密に連携し、高品質なシステムを納期内に提供する。コードレビューを通じてチーム全体の品質向上に貢献する。]を通じて、貴社の顧客満足度向上と事業成長に貢献したいと考えております。
+
+将来的には、お客様から「〇〇のことならあなたに相談したい」と言われるような信頼されるITエンジニアになり、ゆくゆくはプロジェクトリーダーやテックリードとしてチームを率いるなど、貴社のITソリューション事業の発展に貢献できる人材を目指したいです。`
+            },
+            {
+                id: 's1_10',
+                phase: 'firstInterview',
+                question: 'あなたの短所は何ですか？また、それをどのように改善しようと努力していますか？',
+                hint: '短所を正直に述べつつも、それがITエンジニアとして致命的ではないこと、そしてその短所を改善するために具体的にどのような努力をしているかを伝えましょう。自己認識力と成長意欲をアピールする機会です。',
+                sample: `【回答例】
+私の短所は、一度技術的な課題に直面すると、納得いくまで一人で深掘りしすぎてしまい、時に周囲への共有が遅れることがある点です。
+
+大学の[具体的な活動、例：プログラミング演習、研究室での共同開発]で、[具体的な状況、例：複雑なバグの特定に時間をかけすぎ、チーム全体の進捗に影響を与えそうになった]ことがありました。この経験から、一人で抱え込まず、適切なタイミングで周囲に相談・共有することの重要性を痛感しました。この短所を改善するため、現在は「課題が発生したら、まず5分考えて解決策が見つからなければ、すぐにチームメンバーや先輩に相談する」「日々の進捗状況を細かく記録し、定期的に共有する時間を設ける」ということを意識して取り組んでいます。
+
+この結果、以前よりも効率的に課題を解決できるようになり、チーム全体の連携もスムーズになりました。ITエンジニアとして、チームでの開発や顧客との連携は不可欠であると認識しておりますので、この短所を強みに変えられるよう、今後も改善努力を続けてまいります。`
+            },
+
+            // --- 二次面接編 (Second Interview Questions) ---
+            {
+                id: 's2_1',
+                phase: 'secondInterview',
+                question: 'お客様（ユーザー）からのクレームや難しい要望にどう対応しますか？具体的な経験があれば教えてください。',
+                hint: 'ユーザーからのクレームや難しい要望に直面した状況、お客様の感情への配慮、問題解決のための具体的な行動、そしてその結果と学びをSTARメソッドで説明しましょう。特にシステムトラブル、要件変更、バグ修正、納期遅延など、ITプロジェクト特有の課題解決経験をアピールしましょう。技術的な説明を非技術者にも分かりやすく伝える工夫も重要です。',
+                sample: `【回答例】
+お客様（ユーザー）からのクレームや難しい要望に対しては、「まず傾聴し、共感を示し、迅速かつ誠実に対応する」ことを心がけています。
+
+以前、[具体的な経験、例：学内システムの開発プロジェクトで、利用者からシステムの一部機能が想定通りに動作しないというクレームを受けた際、アルバイト先のITサポートデスクで、顧客から複雑な技術的な問い合わせを受けた際]に直面しました。お客様は非常に困っており、迅速かつ適切に対応し、お客様の不満を解消する必要がありました。まず、お客様のお話を遮らずに最後まで傾聴し、「ご不便をおかけし、大変申し訳ございません」と心から謝罪しました。次に、[具体的な行動、例：すぐに問題の状況を詳しくヒアリングし、再現手順を確認した。社内の技術担当者と連携し、原因を特定した。お客様には専門用語を避け、現状と今後の対応策を分かりやすく説明し、解決までの具体的なステップを提示した。解決後も定期的にフォローアップを行い、再発防止策を提案した。]
+
+お客様は最終的に笑顔で「ありがとう、助かったよ」と言ってくださり、後日「また何かあったらお願いします」と言われることもありました。この経験から、お客様の不満を真摯に受け止め、技術的な問題を分かりやすく説明し、迅速かつ誠実に対応することで、かえって信頼関係を深めることができると学びました。この「顧客の課題を解決し、信頼を回復する力」は、貴社のようなIT SIerとして、お客様との良好な関係を築き、長期的な顧客満足度向上に貢献できると確信しております。`
+            },
+            {
+                id: 's2_2',
+                phase: 'secondInterview',
+                question: '目標達成のために、どのような努力や工夫をしましたか？（ITプロジェクト・学習目標達成への意欲）',
+                hint: 'ITプロジェクト目標、学習目標、資格取得目標、コーディング効率向上など、あなたが目標を設定し、それを達成するためにどのような計画を立て、どのような工夫や努力をしたのかを具体的に説明しましょう。特に、計画性、論理的思考、粘り強さ、PDCAサイクルをアピールしましょう。',
+                sample: `【回答例】
+私は目標達成のために、現状分析と具体的な行動計画、そして粘り強い工夫を重ねることを重視しています。
+
+大学の[具体的な活動、例：情報系のゼミ、プログラミングコンテストへの参加]で、[具体的な目標、例：〇〇というプログラミング言語の資格取得、コンテストでの上位入賞]を達成する必要がありました。当初、[直面した課題、例：学習範囲の広さ、難解な概念の理解、競合のレベルの高さ]に直面しました。まず、[具体的な行動、例：目標達成に必要な学習内容を細分化し、日々の学習計画を立てた。理解が難しい部分は、参考書やオンライン教材だけでなく、友人と議論したり、実際にコードを書いて試したりして多角的にアプローチした。定期的に模擬試験を行い、弱点を分析して重点的に学習した。]といった工夫をしました。
+
+これらの努力の結果、[具体的な成果、例：〇〇の資格を予定より1ヶ月早く取得できた。コンテストで上位〇〇位に入賞できた。]という結果を得ることができました。この経験から、目標達成のためには、まず現状を正確に把握し、具体的な課題に対して多角的な視点からアプローチすること、そして粘り強く実行することの重要性を学びました。この「目標達成へのコミットメントと、課題解決のための実行力」は、貴社のようなIT SIerとして、常に新しい技術を学び、プロジェクトの目標達成に貢献できると確信しております。`
+            },
+            {
+                id: 's2_3',
+                phase: 'secondInterview',
+                question: 'チームで協力して何かを成し遂げた経験について教えてください。（IT開発・プロジェクトにおけるチームワーク）',
+                hint: 'IT開発やプロジェクトはチームで行うことが多いです。開発プロジェクト、研究、ハッカソン、グループワークなどでのチーム開発経験があれば、目標達成のために、どのように周囲の人々（チームメンバー、他部署、顧客など）を巻き込み、協力体制を築いたのか、その過程と結果をSTARメソッドで説明しましょう。',
+                sample: `【回答例】
+チームで協力して何かを成し遂げた経験として、私が大学の[所属団体名、例：情報系サークル、研究室]で[具体的なプロジェクト名、例：学内イベントのWebサイト開発、共同研究プロジェクト]を推進した経験があります。
+
+このプロジェクトでは、[具体的な状況、例：フロントエンドとバックエンドの担当者間の連携不足、急な仕様変更への対応、複雑な技術的課題の発生]に直面し、目標達成のためにはチーム全体の協力が不可欠だと感じていました。私は、[具体的な行動、例：定期的なスクラムミーティングを設け、各メンバーの進捗状況や課題を共有する場を設けた。技術的な問題が発生した際には、担当者任せにせず、チーム全体で議論し、解決策を検討した。意見の対立が生じた際には、中立的な立場で双方の意見を傾聴し、共通の目標を再確認することで合意形成を促した。]といった工夫をしました。
+
+これらのチームでの協力の結果、[具体的な成果、例：Webサイトを予定通りに公開し、イベントの集客に貢献できた。研究プロジェクトを成功させ、成果を学術発表できた。]という結果を得ることができました。この経験から、チームで共通の目標を持ち、各自が主体的に課題解決に貢献し、密に連携することの重要性を学びました。この「チームで協力し、ITプロジェクトを成功に導く力」は、貴社のようなIT SIerとして、複雑なシステム開発や大規模案件の推進において必ず貢献できると確信しております。`
+            },
+            {
+                id: 's2_4',
+                phase: 'secondInterview',
+                question: '失敗から何を学びましたか？（IT開発・プロジェクトにおける失敗経験）',
+                hint: 'IT開発やプロジェクトにおける失敗経験があれば、その状況、課題、あなたの行動、そして最も重要な「失敗から得られた教訓とその後の行動の変化」に焦点を当てましょう。コーディングミス、設計ミス、コミュニケーション不足による認識齟齬など、具体的に話すと良いでしょう。',
+                sample: `【回答例】
+大学の[具体的な活動、例：プログラミング演習、共同開発プロジェクト]で、[具体的な失敗経験、例：実装した機能に重大なバグが見つかり、納期に間に合わなくなりそうになった、要件定義の段階で顧客との認識齟齬があり、手戻りが発生した]という失敗から、[具体的な学び、例：テストの重要性、要件定義の徹底と顧客との密なコミュニケーションの必要性]を学びました。
+
+私が[具体的な状況、例：Webアプリケーションの開発プロジェクトで、機能追加を行った際]、[具体的な失敗内容、例：テストを十分に行わず、リリース直前に想定外のバグが発覚した。]ため、チーム全体に大きな負担をかけてしまいました。この失敗から、私は「なぜバグを見つけられなかったのか」を深く考えました。先輩に相談したところ、「テスト設計の甘さ」と「コードレビューの不徹底」を指摘されました。そこで、次からは[具体的な改善行動、例：機能開発と並行してテストコードを記述する習慣をつけた。コードレビューの際には、第三者の視点を取り入れるよう、積極的にチームメンバーに依頼した。]ようにしました。
+
+結果として、バグの早期発見・修正が可能になり、開発品質が向上しました。この経験から、問題発生後の対応だけでなく、未然に防ぐためのプロセス改善の重要性を痛感しました。今後は、開発プロセス全体を意識し、品質の高いシステムを提供できるよう、常に「品質」と「効率」を意識して行動します。この学びは、貴社のようなIT SIerとして、信頼性の高いシステム開発に貢献できると考えております。`
+            },
+            {
+                id: 's2_5',
+                phase: 'secondInterview',
+                question: '当社の経営理念についてどう思いますか？（IT SIerの視点から）',
+                hint: 'Skyの経営理念（「顧客第一主義」「チームワーク」「人財育成」など）を事前に調べ、その理念があなたの価値観やITエンジニアとしての姿勢とどのように合致するか、具体例を交えて述べましょう。単に賛同するだけでなく、自分なりの解釈や貢献意欲を示すことが重要です。',
+                sample: `【回答例】
+貴社の経営理念である「顧客第一主義」に深く共感しており、私のITエンジニアとしての価値観と強く合致すると感じています。
+
+特に、貴社がこの「顧客第一主義」を「ALL Sky」というチーム体制で実現されている点に感銘を受けました。私は、ITシステムは単なるツールではなく、顧客のビジネスを成功させるための「手段」であると考えております。そのためには、技術的な専門性だけでなく、顧客の業務や課題を深く理解し、真に価値のあるソリューションを提供することが不可欠です。貴社が[具体的な事業や取り組み、例：顧客の潜在ニーズを引き出すためのコンサルティング、導入後の手厚い運用保守サービス]を通じて、まさにこの理念を体現されていると認識しております。私自身も大学時代に[具体的な経験、例：学内システムの改善提案で利用者の声を徹底的にヒアリングした経験、チーム開発でメンバー間の連携を重視した経験]を通じて、[学んだことや得られたスキル]を培ってきましたので、貴社の一員としてこの理念の実現に貢献できると確信しております。
+
+この理念のもとで働くことで、私自身のITエンジニアとしての成長と、お客様や社会への貢献を両立できると強く期待しております。`
+            },
+
+            // --- 最終面接編 (Final Interview Questions) ---
+            {
+                id: 's3_1',
+                phase: 'finalInterview',
+                question: '企業選びの軸（IT SIerに特化して）',
+                hint: '企業選びの状況、明確な判断基準設定の課題、具体的な行動（自己分析や情報収集）、そしてその結果として明確になった企業選びの軸を示しましょう。IT SIerとして働く上で重視する点（例：顧客の課題解決、多様なソリューション提供、技術力向上、成長環境、チームワーク、社会貢献性、開発文化、技術スタックなど）を盛り込みましょう。',
+                sample: `【回答例】私が企業選びの軸として、次の三点を大切にしています。1・顧客のビジネス成長にITで直接貢献できること。2・幅広いITソリューションと高い技術力を持って顧客のあらゆる課題に対応できること。3・チームで協力し、互いに高め合いながら成長できる企業文化。
+就職活動を進める中で、数多くの魅力的なIT企業が存在することを知り、自分にとって本当に価値のある働き方や企業文化を見極める必要性を感じました。特に、顧客のビジネスに深く関わるIT SIerとして、どのような環境で働きたいかを深く考えるようになりました。
+
+自己分析を通じて、仕事を通じて実現したいこと、身につけたいスキル、働く上で重視したい価値観（例：顧客の課題をITで解決し、感謝される喜びを感じられる環境、多様なIT技術を習得できる環境、チームで協力して大規模プロジェクトを成功させたい環境など）をリストアップしました。次に、それらを具体的な企業選びの軸として３つに絞り込みました。例えば、「顧客のビジネス成長にITで直接貢献できること」、「幅広いITソリューションと高い技術力を持って顧客のあらゆる課題に対応できること」、「チームで協力し、互いに高め合いながら成長できる企業文化」といった形です。そして、企業説明会や社員訪問、OB/OG訪問などを通じて、各企業がこれらの軸にどの程度合致しているかを詳細に確認しました。特に、Skyの「ALL Sky」体制や人財育成への注力に関する情報を得ることで、軸との照合を行いました。
+
+これらのプロセスを通じて、私の企業選びの軸はより明確になり、貴社が私の設定した3つの軸に最も合致すると強く感じるようになりました。特に、貴社が提供するソリューションの幅広さや、顧客の課題解決に真摯に向き合う姿勢、社員の成長をサポートする制度が、私の求める働き方と重なることに魅力を感じています。この軸を持つことで、入社後も明確な目標意識を持ち、貢献できると確信しております。`
+            },
+            {
+                id: 's3_2',
+                phase: 'finalInterview',
+                question: '将来のキャリアプラン（ITエンジニアとして）',
+                hint: '将来のキャリアに対する漠然としたイメージから、貴社でITエンジニアとしてどのようにキャリアを築いていくかを具体的に描くプロセスと、その結果を示しましょう。開発、インフラ、PM、コンサルなど、ITエンジニアとして派生するキャリアパスにも触れると良いでしょう。',
+                sample: `【回答例】
+貴社でITエンジニアとしての専門性を高め、将来的にはお客様のビジネス変革を支援するITソリューションのプロフェッショナルを目指したいと考えています。
+
+大学での[専攻分野、例：情報工学]の学びや、[具体的な経験、例：システム開発プロジェクト、プログラミングコンテストへの参加]を通じて、顧客のビジネス課題をITで解決する仕事に興味を持つようになりました。そのイメージを具体化し、貴社でITエンジニアとして働くことを通じてどのようにキャリアを築いていくかを明確に描く必要がありました。
+
+まず、貴社の事業内容や技術戦略、社員の方々のキャリアパスについて深くリサーチしました。特に、貴社が顧客のDX推進を重視し、社員の専門性向上に力を入れている点に注目しました。その上で、入社後3年間で幅広いIT技術の知識と開発スキルを磨き、小規模なプロジェクトで成果を出すなど、エンジニアの基礎を学びたいです。5年後には、特定の技術領域（例：クラウド、AI、セキュリティなど）の専門性を深め、顧客の複雑な課題に対して技術的な側面からコンサルティング的な提案ができるようになりたいと考えています。そして10年後には、大規模プロジェクトのリーダーとして、チームを率いて顧客のビジネス変革を成功に導けるよう、貢献したいです。このプランは、貴社での成長と顧客への貢献を両立させることを意識して構築しました。
+
+このような具体的なキャリアプランを立てることで、貴社で働くことの意義と、私が貢献できる領域が明確になりました。貴社のITエンジニアとして、私の課題解決能力や技術への探求心を活かすことで、お客様のビジネス成長に貢献し、貴社の企業価値向上に貢献したいと考えております。将来的に、お客様にとって「なくてはならないITパートナー」となることを目指し、日々研鑽を積んでいきたいと考えております。`
+            },
+            {
+                id: 's3_3',
+                phase: 'finalInterview',
+                question: '当社以外に選考を受けている企業はありますか？また、その中で当社が第一志望である理由を教えてください。（IT SIerとしての志望理由）',
+                hint: '正直に答えつつ、貴社が第一志望である理由を明確に伝えましょう。貴社のIT SIerとしての魅力と、それがあなたの軸とどう合致するかを具体的に述べることが重要です。他のSIerやIT企業との比較を交えつつ、貴社への熱意をアピールしましょう。',
+                sample: `【回答例】
+はい、貴社以外にもITソリューションを提供するSIer企業数社で選考を受けておりますが、その中でも貴社が第一志望です。
+
+貴社が私の第一志望である理由は、大きく二点ございます。一点目は、貴社が掲げる「顧客第一主義」という経営理念に深く共感しているからです。私自身、お客様のビジネス課題をITで解決し、その成長を支援することに大きな喜びを感じるため、貴社の理念と一致しており、この環境でこそ自身のITエンジニアとしての能力を最大限に発揮し、貢献できると確信しております。二点目は、貴社がシステム開発からインフラ構築、運用保守まで、顧客のあらゆるニーズに対応できる「ALL Sky」というワンストップのソリューションを提供されている点に強く魅力を感じている点です。他社では特定の領域に特化していることが多い中、貴社であれば顧客の真の課題に対し、最適な組み合わせで包括的なITソリューションを提供できるため、より深く顧客に貢献できると考えております。
+
+これらの理由から、貴社でITエンジニアとして働くことが私のキャリアにとって最良の選択であると考えております。`
+            },
+            {
+                id: 's3_4',
+                phase: 'finalInterview',
+                question: '入社後、具体的にどのような仕事をしてみたいですか？（ITエンジニアとして）',
+                hint: '入社後の具体的な業務内容や役割について、事前に調べた情報を元に述べましょう。あなたのスキルや経験がどのように活かせるか、どのような貢献をしたいかを具体的に示すことが重要です。特にシステム開発、インフラ構築、特定の技術分野などに焦点を当てましょう。',
+                sample: `【回答例】
+入社後は、まず貴社の[具体的な部門名、例：システム開発部門、クラウドインテグレーション部門]に携わり、お客様のIT課題解決に貢献したいと考えております。
+
+特に、貴社が強みとしている[具体的な技術分野やソリューション、例：AIを活用した業務効率化システム、大規模基幹システムの開発]に強い関心があり、私の大学での[具体的な学習内容、例：機械学習、データベース設計]で培った知識や、[具体的な経験、例：共同開発プロジェクトでの実装経験]を活かして、お客様一人ひとりのニーズに合わせた最適なITソリューションを設計・開発・構築することで、お客様のビジネス成長をITの側面から支援したいです。
+
+将来的には、新しい技術の習得にも積極的に挑戦し、貴社のソリューションをより進化させることで、顧客満足度向上に貢献するだけでなく、お客様から「このエンジニアに任せれば安心だ」と言われるような信頼されるITエンジニアになり、ゆくゆくはプロジェクトマネージャーとしてチームを率いるなど、貴社のITソリューション事業成長に貢献できる人材になりたいと考えております。`
+            },
+            {
+                id: 's3_5',
+                phase: 'finalInterview',
+                question: '当社の事業について、改善できる点や新たな提案はありますか？（ITエンジニアの視点から）',
+                hint: 'Skyの事業を深く理解していることを示し、建設的な視点で提案を行いましょう。特にIT業界のトレンドや顧客ニーズを踏まえ、具体的な根拠や実現可能性も考慮に入れると良いでしょう。批判的ではなく、「より良くするため」という視点で。',
+                sample: `【回答例】
+貴社の[具体的な事業領域、例：クラウドインテグレーション事業]において、顧客の「クラウド移行後の運用最適化」をさらに強化することで、顧客の長期的なITコスト削減とビジネス成長に繋がる可能性があると考えております。
+
+貴社のクラウドインテグレーション事業は、多岐にわたるクラウドサービスへの対応力と、お客様からの高い信頼において非常に優れていると認識しております。その上で、もし改善点を挙げるとすれば、クラウド移行後の運用フェーズにおける「コスト最適化支援」と「継続的な改善提案」をさらに強化することにあると考えております。例えば、AIを活用したコスト分析ツールを顧客に提供し、無駄なリソースを自動で検出・最適化する機能の強化や、定期的な運用レビューを通じて、顧客のビジネス変化に合わせたクラウド環境の改善提案を積極的に行うことで、顧客の利便性向上、IT投資対効果の最大化、そして長期的なパートナーシップ強化に繋がるのではないでしょうか。
+
+私自身も大学で[具体的な学習内容、例：クラウドコンピューティング、DevOps]について学んできた経験から、システムは導入して終わりではなく、その後の運用と改善が重要であると痛感しておりますので、もし入社できましたら、これらの視点から貴社のITソリューション事業発展に貢献したいと考えております。`
+            },
+            {
+                id: 's3_6',
+                phase: 'finalInterview',
+                question: 'ストレスを感じた時、どのように乗り越えますか？（ITプロジェクトのストレス対応）',
+                hint: 'ITプロジェクトでは納期、技術的な困難、人間関係など、ストレスを感じる場面もあります。ストレスの原因を認識し、それに対してどのような対処法を持っているかを具体的に述べましょう。健全なストレス管理能力と、自己理解をアピールする機会です。',
+                sample: `【回答例】
+ストレスを感じた際は、まずその原因を具体的に特定するようにしています。例えば、[具体的なストレス要因、例：プロジェクトの納期へのプレッシャー、未経験の技術課題への直面、チーム内での意見の衝突]などです。
+
+原因が明確になったら、それに対して具体的な対処法を実践します。例えば、[具体的な気分転換方法、例：技術書を読んで気分転換を図る、趣味のプログラミングに没頭する、軽い運動で体を動かしてリフレッシュする]ことで気分転換を図ったりします。また、信頼できる同僚や先輩に相談して客観的な意見を聞くことや、技術的な問題であれば、一旦手を止めて別の視点からアプローチすることで、冷静に状況を客観視できるようになります。
+
+これらの方法を通じて、ストレスを溜め込まず、常に前向きな気持ちで業務に取り組むことを心がけております。IT SIerの仕事はチームでの協力が不可欠であり、技術的な課題も多いため、健全なストレス管理は重要だと認識しております。`
+            },
+            {
+                id: 's3_7',
+                phase: 'finalInterview',
+                question: 'あなたのキャリアにおいて、今後最も挑戦したいことは何ですか？（ITエンジニアとしての挑戦）',
+                hint: '具体的な挑戦内容と、それが貴社でITエンジニアとしてどのように実現できるか、そしてその挑戦を通じてどのような成長を遂げたいかを述べましょう。貴社への貢献意欲と長期的な視点を示す機会です。',
+                sample: `【回答例】
+私のキャリアにおいて今後最も挑戦したいことは、最新のIT技術を習得し、それを活用して顧客のビジネスモデルそのものを変革するような、革新的なシステム開発に貢献することです。
+
+特に、貴社が[具体的な強み、例：常に最先端技術を取り入れている点、多様な業界の顧客を支援している点、社員の技術力向上に投資している点]を持っていることから、この挑戦を実現する上で最適な環境であると確信しております。貴社のITエンジニアとして、私の[強み、例：学習意欲、問題解決能力、技術への探求心]を活かすことで、AIやIoT、クラウドといった新技術を深く学び、お客様の潜在的なニーズや、まだ気づいていないビジネスチャンスを引き出し、期待を超えるITソリューションを設計・開発したいです。
+
+この挑戦を通じて、お客様のビジネス成長を加速させ、社会全体のDX推進に貢献し、自身のITエンジニアとしての専門性を高めることで、お客様にとって「なくてはならない存在」となり、貴社の技術力を代表するエンジニアになることを目指したいです。`
+            },
+        ];
+
+        // Store user answers and generated prompts
+        let interviewAnswers = interviewQuestions.reduce((acc, q) => ({ ...acc, [q.id]: '' }), {});
+        let interviewPrompts = interviewQuestions.reduce((acc, q) => ({ ...acc, [q.id]: '' }), {});
+        let aiCorrectionResults = interviewQuestions.reduce((acc, q) => ({ ...acc, [q.id]: '' }), {});
+
+        // --- Firebase Initialization and Authentication ---
+        const initializeFirebase = async () => {
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+
+                if (!Object.keys(firebaseConfig).length) {
+                    console.warn("Firebase config is missing. Firestore and Auth will not be fully functional.");
+                    isAuthReady = true; // Proceed without auth if config is missing
+                    renderUI(); // Render UI immediately if no Firebase
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                    } else {
+                        // Sign in anonymously if no user is logged in
+                        try {
+                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                                await signInWithCustomToken(auth, __initial_auth_token);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                            userId = auth.currentUser?.uid || crypto.randomUUID(); // Ensure userId is set after sign-in
+                        } catch (error) {
+                            console.error("Firebase anonymous sign-in failed:", error);
+                            userId = crypto.randomUUID(); // Fallback to random UUID if sign-in fails
+                        }
+                    }
+                    isAuthReady = true; // Auth state is ready
+                    renderUI(); // Render UI after auth is ready
+                });
+            } catch (error) {
+                console.error("Error initializing Firebase:", error);
+                isAuthReady = true; // Mark as ready even if init fails to prevent blocking UI
+                renderUI(); // Render UI even if Firebase init fails
+            }
+        };
+
+        // --- UI Rendering Functions ---
+        const renderUI = () => {
+            // Update user ID display
+            if (isAuthReady && userId) {
+                currentUserIdElem.textContent = userId;
+                userIdDisplay.classList.remove('hidden');
+            } else {
+                userIdDisplay.classList.add('hidden');
+            }
+
+            // Hide all sections initially
+            firstInterviewSection.classList.add('hidden');
+            secondInterviewSection.classList.add('hidden');
+            finalInterviewSection.classList.add('hidden');
+
+            // Reset all tabs to inactive style
+            firstInterviewTab.className = 'flex items-center px-6 py-3 rounded-l-full text-lg font-semibold transition-all duration-300 ease-in-out shadow-md bg-white text-blue-700 hover:bg-blue-50';
+            secondInterviewTab.className = 'flex items-center px-6 py-3 text-lg font-semibold transition-all duration-300 ease-in-out shadow-md bg-white text-green-700 hover:bg-green-50';
+            finalInterviewTab.className = 'flex items-center px-6 py-3 rounded-r-full text-lg font-semibold transition-all duration-300 ease-in-out shadow-md bg-white text-violet-700 hover:bg-violet-50';
+
+            // Set active tab style and show section
+            if (currentPage === 'firstInterview') {
+                firstInterviewSection.classList.remove('hidden');
+                firstInterviewTab.classList.add('tab-active-first');
+            } else if (currentPage === 'secondInterview') {
+                secondInterviewSection.classList.remove('hidden');
+                secondInterviewTab.classList.add('tab-active-second');
+            } else { // finalInterview
+                finalInterviewSection.classList.remove('hidden');
+                finalInterviewTab.classList.add('tab-active-final');
+            }
+
+            // Render questions for the current page
+            renderInterviewQuestions(currentPage);
+
+            // Replace Lucide icons
+            lucide.createIcons();
+        };
+
+        const renderInterviewQuestions = (phase) => {
+            let container;
+            let themeClass;
+            let lightBgClass;
+            let darkTextClass;
+            let lightBorderClass;
+            let ringClass;
+            let primaryBtnClass;
+            let secondaryBtnClass;
+
+            if (phase === 'firstInterview') {
+                container = firstInterviewQuestionsContainer;
+                themeClass = 'section-first-theme';
+                lightBgClass = 'bg-first-light';
+                darkTextClass = 'text-first-dark';
+                lightBorderClass = 'border-first-light';
+                ringClass = 'ring-first';
+                primaryBtnClass = 'btn-first-primary';
+                secondaryBtnClass = 'btn-first-secondary';
+            } else if (phase === 'secondInterview') {
+                container = secondInterviewQuestionsContainer;
+                themeClass = 'section-second-theme';
+                lightBgClass = 'bg-second-light';
+                darkTextClass = 'text-second-dark';
+                lightBorderClass = 'border-second-light';
+                ringClass = 'ring-second';
+                primaryBtnClass = 'btn-second-primary';
+                secondaryBtnClass = 'btn-second-secondary';
+            } else { // finalInterview
+                container = finalInterviewQuestionsContainer;
+                themeClass = 'section-final-theme';
+                lightBgClass = 'bg-final-light';
+                darkTextClass = 'text-final-dark';
+                lightBorderClass = 'border-final-light';
+                ringClass = 'ring-final';
+                primaryBtnClass = 'btn-final-primary';
+                secondaryBtnClass = 'btn-final-secondary';
+            }
+
+            container.innerHTML = ''; // Clear previous questions
+
+            const filteredQuestions = interviewQuestions.filter(q => q.phase === phase);
+
+            filteredQuestions.forEach(q => {
+                const questionWrapper = document.createElement('div');
+                questionWrapper.className = `mb-4`; // Wrapper for button and content
+
+                const questionButton = document.createElement('button');
+                questionButton.className = `question-button ${lightBgClass} ${darkTextClass} hover:${lightBgClass.replace('light', '200')} border ${lightBorderClass}`;
+                questionButton.innerHTML = `
+                    <span class="text-lg font-semibold">Q. ${q.question}</span>
+                    <i data-lucide="chevron-down" class="w-6 h-6"></i>
+                `;
+                questionWrapper.appendChild(questionButton);
+
+                const questionContentDiv = document.createElement('div');
+                questionContentDiv.className = `question-content ${lightBgClass} ${darkTextClass} border ${lightBorderClass} hidden`; // Initially hidden
+                questionContentDiv.innerHTML = `
+                    <p class="text-sm text-gray-600 mb-3 italic">ヒント: ${q.hint}</p>
+                    <textarea
+                        id="answer-${q.id}"
+                        rows="6"
+                        class="w-full p-3 border ${lightBorderClass} rounded-lg focus:ring-2 ${ringClass} focus:border-transparent outline-none transition duration-200 resize-y"
+                        placeholder="STARメソッドを意識して回答を入力してください..."
+                    >${interviewAnswers[q.id]}</textarea>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button class="speech-toggle-btn bg-gray-300 text-gray-800 px-4 py-2 rounded-full text-sm hover:bg-gray-400 transition-colors flex items-center">
+                            <i data-lucide="mic" class="w-4 h-4 mr-1"></i> 音声入力
+                        </button>
+                        <button class="show-sample-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-full text-sm hover:bg-gray-300 transition-colors flex items-center">
+                            <i data-lucide="book-open" class="w-4 h-4 mr-1"></i> サンプル回答
+                        </button>
+                        <button class="generate-ai-correction-btn ${primaryBtnClass} px-4 py-2 rounded-full text-sm hover:opacity-90 transition-colors flex items-center">
+                            <i data-lucide="sparkles" class="w-4 h-4 mr-1"></i> AI添削を依頼
+                        </button>
+                        <button class="copy-prompt-btn ${secondaryBtnClass} px-4 py-2 rounded-full text-sm hover:opacity-90 transition-colors flex items-center">
+                            <i data-lucide="copy" class="w-4 h-4 mr-1"></i> プロンプト表示・コピー
+                        </button>
+                    </div>
+                    <p class="copy-success-message text-center text-green-600 mt-2 text-sm font-semibold animate-pulse hidden">
+                        コピーしました！
+                    </p>
+                    <div class="ai-correction-area mt-3 hidden">
+                        <h4 class="text-md font-semibold text-gray-700 mb-2">AI添削結果:</h4>
+                        <pre class="ai-correction-content whitespace-pre-wrap font-inter text-sm leading-relaxed text-gray-700 bg-gray-100 p-4 rounded-md border border-gray-300 shadow-sm">
+                            ${aiCorrectionResults[q.id] || 'AIによる添削結果がここに表示されます。'}
+                        </pre>
+                    </div>
+                    <div class="generated-prompt-area mt-3 hidden">
+                        <h4 class="text-md font-semibold text-gray-700 mb-2">生成されたプロンプト:</h4>
+                        <pre class="generated-prompt-content whitespace-pre-wrap font-inter text-sm leading-relaxed text-gray-700 bg-gray-100 p-4 rounded-md border border-gray-300 shadow-sm">
+                            ${interviewPrompts[q.id] || 'プロンプトがここに表示されます。'}
+                        </pre>
+                    </div>
+                    <pre class="sample-answer whitespace-pre-wrap font-inter text-sm leading-relaxed text-gray-700 bg-white p-4 rounded-md border border-gray-300 shadow-sm mt-3 hidden">
+                        ${q.sample}
+                    </pre>
+                `;
+                questionWrapper.appendChild(questionContentDiv);
+                container.appendChild(questionWrapper);
+
+                // Add event listener for the question button to toggle content visibility
+                questionButton.addEventListener('click', () => {
+                    const isOpen = questionContentDiv.classList.contains('hidden');
+                    if (isOpen) {
+                        questionContentDiv.classList.remove('hidden');
+                        questionButton.classList.add('open');
+                    } else {
+                        questionContentDiv.classList.add('hidden');
+                        questionButton.classList.remove('open');
+                    }
+                    lucide.createIcons(); // Re-render icon
+                });
+
+                // Add event listener for each textarea
+                document.getElementById(`answer-${q.id}`).addEventListener('input', (e) => {
+                    interviewAnswers[q.id] = e.target.value;
+                    // Hide any success messages or AI results on input change
+                    e.target.closest('.question-content').querySelector('.copy-success-message').classList.add('hidden');
+                    // Hide AI correction and generated prompt areas if input changes
+                    e.target.closest('.question-content').querySelector('.ai-correction-area').classList.add('hidden');
+                    e.target.closest('.question-content').querySelector('.generated-prompt-area').classList.add('hidden');
+                });
+
+                // Add event listener for speech toggle button
+                questionContentDiv.querySelector('.speech-toggle-btn').addEventListener('click', (e) => {
+                    const textarea = e.target.closest('.question-content').querySelector('textarea');
+                    toggleSpeechRecognition(textarea, e.target);
+                });
+
+                // Add event listener for sample answer button
+                questionContentDiv.querySelector('.show-sample-btn').addEventListener('click', (e) => {
+                    const sampleAnswerElem = e.target.closest('.question-content').querySelector('.sample-answer');
+                    sampleAnswerElem.classList.toggle('hidden');
+                    e.target.innerHTML = sampleAnswerElem.classList.contains('hidden') ? '<i data-lucide="book-open" class="w-4 h-4 mr-1"></i> サンプル回答' : '<i data-lucide="book-open" class="w-4 h-4 mr-1"></i> サンプル回答を隠す';
+                    lucide.createIcons(); // Re-render icons
+                });
+
+                // Add event listener for generate AI correction button
+                questionContentDiv.querySelector('.generate-ai-correction-btn').addEventListener('click', async (e) => {
+                    const answerTextarea = e.target.closest('.question-content').querySelector('textarea');
+                    const questionText = q.question;
+                    const answerContent = answerTextarea.value;
+                    const aiCorrectionContentElem = e.target.closest('.question-content').querySelector('.ai-correction-content');
+                    const aiCorrectionArea = e.target.closest('.question-content').querySelector('.ai-correction-area');
+                    const generatedPromptArea = e.target.closest('.question-content').querySelector('.generated-prompt-area'); // Ensure prompt area is hidden
+
+                    if (!answerContent.trim()) {
+                        aiCorrectionContentElem.textContent = '回答が入力されていません。';
+                        aiCorrectionArea.classList.remove('hidden');
+                        return;
+                    }
+
+                    loadingModal.classList.remove('hidden'); // Show loading modal
+                    generatedPromptArea.classList.add('hidden'); // Hide prompt area when requesting AI correction
+
+                    try {
+                        const promptContent = generateAIPrompt(questionText, answerContent);
+                        const aiResponse = await callGeminiAPI(promptContent);
+                        aiCorrectionResults[q.id] = aiResponse;
+                        aiCorrectionContentElem.textContent = aiResponse;
+                        aiCorrectionArea.classList.remove('hidden');
+                    } catch (error) {
+                        console.error("AI添削エラー:", error);
+                        // Changed error message here
+                        aiCorrectionContentElem.textContent = '現在は、直接添削できる接続ではありません。プロンプトをコピーして、二段階方式で普段あなたが利用しているAIで添削するようにしてください';
+                        aiCorrectionArea.classList.remove('hidden');
+                    } finally {
+                        loadingModal.classList.add('hidden'); // Hide loading modal
+                    }
+                });
+
+                // Add event listener for copy prompt button
+                questionContentDiv.querySelector('.copy-prompt-btn').addEventListener('click', (e) => {
+                    const answerTextarea = e.target.closest('.question-content').querySelector('textarea');
+                    const questionText = q.question;
+                    const answerContent = answerTextarea.value;
+                    const promptContent = generateAIPrompt(questionText, answerContent);
+                    interviewPrompts[q.id] = promptContent; // Store the generated prompt
+                    const generatedPromptContentElem = e.target.closest('.question-content').querySelector('.generated-prompt-content');
+                    const generatedPromptArea = e.target.closest('.question-content').querySelector('.generated-prompt-area');
+                    const aiCorrectionArea = e.target.closest('.question-content').querySelector('.ai-correction-area'); // Ensure AI correction area is hidden
+
+                    generatedPromptContentElem.textContent = promptContent;
+                    generatedPromptArea.classList.remove('hidden');
+                    aiCorrectionArea.classList.add('hidden'); // Hide AI correction area when showing prompt
+
+                    if (promptContent) {
+                        copyTextToClipboard(promptContent);
+                        const successMessageElem = e.target.closest('.question-content').querySelector('.copy-success-message');
+                        successMessageElem.classList.remove('hidden');
+                        setTimeout(() => {
+                            successMessageElem.classList.add('hidden');
+                        }, 2000);
+                    }
+                });
+            });
+        };
+
+        // Helper function to copy text to clipboard
+        const copyTextToClipboard = (text) => {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+            }
+            document.body.removeChild(textarea);
+        };
+
+        // Generate AI Prompt
+        const generateAIPrompt = (question, answer) => {
+            return `
+以下の面接質問に対する回答を添削してください。
+質問：${question || '（未入力）'}
+回答：${answer || '（未入力）'}
+
+面接官に好印象を与え、あなたの強みや経験が効果的に伝わるように、具体性、論理性、一貫性を高めてください。
+            `.trim();
+        };
+
+        // Call Gemini API for AI Correction
+        const callGeminiAPI = async (prompt) => {
+            let chatHistory = [];
+            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+            const payload = { contents: chatHistory };
+            const apiKey = ""; // If you want to use models other than gemini-2.0-flash or imagen-3.0-generate-002, provide an API key here. Otherwise, leave this as-is.
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            if (result.candidates && result.candidates.length > 0 &&
+                result.candidates[0].content && result.candidates[0].content.parts &&
+                result.candidates[0].content.parts.length > 0) {
+                return result.candidates[0].content.parts[0].text;
+            } else {
+                console.error("Unexpected API response structure:", result);
+                throw new Error("AIからの応答がありませんでした。");
+            }
+        };
+
+        // --- Speech Recognition Functions ---
+        var recognition = null;
+        var currentRecognitionTarget = null;
+        var finalTranscriptAccumulator = '';
+
+        const initializeSpeechRecognition = () => {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                console.warn("Speech Recognition API not supported in this browser.");
+                return null;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const sr = new SpeechRecognition();
+            sr.lang = 'ja-JP';
+            sr.interimResults = true;
+            sr.continuous = true; // Keep listening for continuous input
+
+            sr.onstart = () => {
+                console.log("Speech recognition started.");
+                // When recognition starts, store the current content of the textarea
+                // as the base, and clear the accumulator for new final segments.
+                finalTranscriptAccumulator = currentRecognitionTarget.value;
+            };
+
+            sr.onresult = (event) => {
+                let interimTranscriptCurrentEvent = '';
+                let currentFinalSegment = '';
+
+                // Process all results from the current event's resultIndex
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        currentFinalSegment += transcript;
+                    } else {
+                        interimTranscriptCurrentEvent += transcript;
+                    }
+                }
+
+                if (currentRecognitionTarget) {
+                    // Update the global accumulator with any new final segments
+                    finalTranscriptAccumulator += currentFinalSegment;
+
+                    // Set the textarea value: accumulated final text + current interim text
+                    currentRecognitionTarget.value = finalTranscriptAccumulator + interimTranscriptCurrentEvent;
+                    currentRecognitionTarget.scrollTop = currentRecognitionTarget.scrollHeight; // Scroll to bottom
+                }
+            };
+
+            sr.onerror = (event) => {
+                console.error("Speech recognition error:", event.error);
+                if (currentRecognitionTarget) {
+                    const speechButton = currentRecognitionTarget.closest('.question-content').querySelector('.speech-toggle-btn');
+                    speechButton.classList.remove('speech-active');
+                    speechButton.innerHTML = '<i data-lucide="mic" class="w-4 h-4 mr-1"></i> 音声入力';
+                    lucide.createIcons();
+                }
+                if (recognition) {
+                    recognition.stop();
+                }
+            };
+
+            sr.onend = () => {
+                console.log("Speech recognition ended.");
+                // When recognition ends, ensure the final accumulated text is truly in the textarea.
+                if (currentRecognitionTarget) {
+                    currentRecognitionTarget.value = finalTranscriptAccumulator; // Ensure only final text remains
+                    const speechButton = currentRecognitionTarget.closest('.question-content').querySelector('.speech-toggle-btn');
+                    speechButton.classList.remove('speech-active');
+                    speechButton.innerHTML = '<i data-lucide="mic" class="w-4 h-4 mr-1"></i> 音声入力';
+                    lucide.createIcons();
+                }
+                // Reset for next session
+                finalTranscriptAccumulator = '';
+            };
+
+            return sr;
+        };
+
+        const toggleSpeechRecognition = (textarea, button) => {
+            if (!recognition) {
+                recognition = initializeSpeechRecognition();
+                if (!recognition) {
+                    showCustomAlert('お使いのブラウザは音声認識に対応していません。Google Chromeの使用を推奨します。');
+                    return;
+                }
+            }
+
+            if (button.classList.contains('speech-active')) {
+                // Stop recognition
+                recognition.stop();
+                button.classList.remove('speech-active');
+                button.innerHTML = '<i data-lucide="mic" class="w-4 h-4 mr-1"></i> 音声入力';
+                currentRecognitionTarget = null;
+            } else {
+                // Start recognition
+                // Stop any existing recognition first if another one is active
+                if (currentRecognitionTarget && recognition && recognition.recognizing) { // Check if recognition is actually active
+                    recognition.stop();
+                    const prevButton = currentRecognitionTarget.closest('.question-content').querySelector('.speech-toggle-btn');
+                    if (prevButton) {
+                        prevButton.classList.remove('speech-active');
+                        prevButton.innerHTML = '<i data-lucide="mic" class="w-4 h-4 mr-1"></i> 音声入力';
+                    }
+                }
+
+                currentRecognitionTarget = textarea;
+                recognition.start(); // onstart will handle finalTranscriptAccumulator initialization
+                button.classList.add('speech-active');
+                button.innerHTML = '<i data-lucide="mic-off" class="w-4 h-4 mr-1"></i> 音声入力中...';
+            }
+            lucide.createIcons(); // Re-render icons
+        };
+
+        // Custom Alert Modal Functions
+        const showCustomAlert = (message) => {
+            customAlertMessage.textContent = message;
+            customAlertModal.classList.remove('hidden');
+        };
+
+        customAlertCloseBtn.addEventListener('click', () => {
+            customAlertModal.classList.add('hidden');
+        });
+
+
+        // --- Event Handlers for Tabs ---
+        firstInterviewTab.addEventListener('click', () => {
+            currentPage = 'firstInterview';
+            renderUI();
+        });
+
+        secondInterviewTab.addEventListener('click', () => {
+            currentPage = 'secondInterview';
+            renderUI();
+        });
+
+        finalInterviewTab.addEventListener('click', () => {
+            currentPage = 'finalInterview';
+            renderUI();
+        });
+
+        // Initial render on window load
+        window.onload = () => {
+            initializeFirebase(); // Initialize Firebase first
+            // renderUI will be called after Firebase auth state is ready
+        };
+    </script>
+</body>
+</html>
